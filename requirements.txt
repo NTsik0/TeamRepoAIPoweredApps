@@ -1,4 +1,7 @@
 fastapi>=0.115
+# opentelemetry-api 1.46.0 changed get_logger(); fastapi 0.165.1 still calls the old signature and every
+# request in tests/test_state.py and friends fails (TypeError). Remove the cap once fastapi is fixed.
+opentelemetry-api<1.46
 uvicorn>=0.30
 httpx>=0.27
 pytest>=8.0
