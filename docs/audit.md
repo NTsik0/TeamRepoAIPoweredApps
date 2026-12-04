@@ -103,4 +103,15 @@ Session of `<date>` · attacker `<username>` · defender `<username>` · scribe 
 
 ### B3 · Personal data
 
-`<What CourseMate stores about a user (name the table or file), for how long (name the line of code that sets it), and the exact steps a user takes to delete it.>`
+*Drafted from the code before Lab 10; check it against the code again when Part B is filled.*
+
+| What | Where | Lifetime, and the line that sets it | Deleted by |
+|---|---|---|---|
+| Conversation turns of one chat session (last 6, at most 2,000 characters each) | `state/memory.db`, table `memory`, key `session:<id>` | 24 hours after each turn: `TURN_LIFETIME = timedelta(hours=24)` in `src/memory.py` | expiry (reads ignore expired rows; `memory.expire()` deletes them at startup, `src/app.py`), or "Forget me" |
+| Deadline reminders the student asked for (course, title, due date, remind-on date) | `state/memory.db`, table `memory`, key `student:<12-character hash>` | until the end of the day after the due date, Tbilisi time: `reminder_expiry()` in `src/memory.py` | expiry, or "Forget me" |
+| The question text of every grounded answer, with time, status and retrieved chunks; no student id | `logs/answers.jsonl` (`_log()` in `src/answer.py`) | `<no lifetime in code: the file grows until someone deletes it>` | `<no user path: only the operator, by deleting the file>` |
+| One line per tool call: its arguments (for example a reminder's title and date) and the student's hash, never the id | `logs/tools.jsonl` (`_log()` in `src/act.py`) | `<no lifetime in code>` | `<no user path>` |
+
+**How a student deletes their data:** on the page, press **Forget me** (or call `DELETE /me/memory` with the same `X-Student-Id` and `X-Session-Id`). `forget()` in `src/memory.py` deletes that student's reminders and this session's turns, now, and returns the counts, for example `{"reminders": 1, "turns": 2}`. Rows are deleted, not flagged; `tests/test_state.py` checks it.
+
+`<Team decision: the two log files have no lifetime and no user deletion path. Either give them one, or say here why the question log, which carries no id, is kept.>`
