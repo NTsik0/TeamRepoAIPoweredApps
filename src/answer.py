@@ -44,7 +44,6 @@ class Reply(BaseModel):              # what we ask the model for
 
 
 PROMPT = """Answer the student's QUESTION about the course using only the SOURCES.
-End every sentence with the number of the source it came from, like [2].
 If two sources disagree about a date, give the one from the most recent milestone or
 homework page and say that it was updated.
 A source answers the question when it states the fact in other words or as an approximate number;
