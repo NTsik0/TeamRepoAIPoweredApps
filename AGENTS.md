@@ -19,12 +19,13 @@ test:     pytest   (must pass on a clean clone, with no network and no OPENROUTE
 - Tools (`docs/tool-contracts.md`): every contract in `src/contracts.py` has `extra="forbid"`, a pattern or fixed set on every string and bounds on every number. Every call goes through `call_tool()` in `src/act.py` (offered? valid? identity from us?) and writes one line to `logs/tools.jsonl`. Expected failures raise `ToolFailure` with a message for the model.
 - Session state (`docs/state-contract.md`): everything remembered across turns lives in `src/memory.py`, keyed by session or by the student's hash, filtered by expiry on every read, and deleted (not flagged) by `DELETE /me/memory`. Streams are logged once, after the last chunk, with `ttft_ms`.
 - Supervised loop (`docs/agent-contract.md`): `src/agent.py` offers only `LOOP_TOOLS`, stops after `MAX_STEPS`, and parks every tool in `NEEDS_YES` (`save_reminder`). Only `confirm()` runs a parked action, by id, once, with no model; `POST /plan/confirm` takes ids, never arguments.
-- Tests and CI run with `COURSEMATE_OFFLINE=1` (set in `tests/conftest.py`). Live golden runs: `python -m src.index && python -m evals.run_golden`, with the key exported.
+- Tests run with `COURSEMATE_OFFLINE=1` (set in `tests/conftest.py`). Live golden runs: `python -m src.index && python -m evals.run_golden`, with the key exported; CI runs the same command live after `pytest`, with the repository secret `OPENROUTER_API_KEY`, and it exits 1 below the threshold. Offline golden runs skip the judge (`evals/judge.py`).
 
 ## Always
 - Run the test command exactly as written (plain `pytest`, not `python -m pytest`) before saying you are done, and paste the result
 - Propose a plan and wait for approval before writing files
 - Every model call goes through `complete()` in `src/router.py`; never call a model directly. Today `POST /plan` does; `/ask`, the streaming chat and embeddings still call `src/llm.py` and move over one at a time (`docs/fallback-plan.md`)
+- A change to a prompt, a model name or the pipeline goes through a pull request, and the golden set gate must be green
 
 ## Ask first
 - Adding a dependency

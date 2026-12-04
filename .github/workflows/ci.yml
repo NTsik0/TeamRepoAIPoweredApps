@@ -10,3 +10,11 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: pytest -q tests
+      # Lab 9: the golden set gate (Lab-9/templates/ci-golden-step.yml). Live: the index is built with the
+      # real embeddings (data/index/ is not in the repo), then 10 questions, then the judge. Exits 1 below
+      # the threshold, which fails the required "test" check and blocks the merge.
+      # The key is the repository secret OPENROUTER_API_KEY (Settings · Secrets and variables · Actions).
+      - name: golden set gate
+        run: python -m src.index && python -m evals.run_golden
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
