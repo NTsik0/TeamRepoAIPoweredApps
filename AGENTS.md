@@ -26,6 +26,7 @@ test:     pytest   (must pass on a clean clone, with no network and no OPENROUTE
 - Propose a plan and wait for approval before writing files
 - Every model call goes through `complete()` in `src/router.py`; never call a model directly. Today `POST /plan` does; `/ask`, the streaming chat and embeddings still call `src/llm.py` and move over one at a time (`docs/fallback-plan.md`). The one deliberate exception is the judge in `evals/judge.py`: it must be one named model from another family, so it calls `complete_tools(..., model=JUDGE_MODEL)` directly
 - A change to a prompt, a model name or the pipeline goes through a pull request, and the golden set gate must be green
+- Every endpoint that reaches a model calls `allow()` first, text we did not write goes through `fence()`, and no key is ever in a file (`src/guard.py`)
 
 ## Ask first
 - Adding a dependency
