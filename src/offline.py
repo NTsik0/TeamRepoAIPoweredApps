@@ -21,6 +21,8 @@ import re
 
 import numpy as np
 
+from src.guard import FENCE
+
 MODEL = "offline/trigram-hash"
 DIMS = 512
 
@@ -96,7 +98,8 @@ def complete_tools(messages: list[dict], tools: list[dict]) -> tuple[dict, int, 
     names = {t["function"]["name"] for t in tools}
     last_user = max(i for i, m in enumerate(messages) if m["role"] == "user")
     q = messages[last_user]["content"]
-    results = [json.loads(m["content"]) for m in messages[last_user + 1:] if m["role"] == "tool"]
+    results = [json.loads(m["content"].replace(FENCE, "")) for m in messages[last_user + 1:]   # reads through the fence
+               if m["role"] == "tool"]
     call = None
     if results:
         content = " ".join(_say(r) for r in results)

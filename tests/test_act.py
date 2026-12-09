@@ -6,6 +6,7 @@ import sqlite3
 
 from fastapi.testclient import TestClient
 
+from src.guard import FENCE
 from src import memory, tools
 from src.act import MAX_ROUNDS, act, call_tool
 from src.app import app
@@ -117,7 +118,9 @@ def test_the_model_reads_the_error_and_can_repair():
         if len(turns) == 1:
             return {"content": None, "tool_calls": [call("save_reminder", **{**GOOD, "course": "CS6920"})]}
         if len(turns) == 2:
-            assert "invalid arguments" in json.loads(messages[-1]["content"])["error"]
+            seen = messages[-1]["content"]                     # Lab 10: a tool result arrives inside the fence
+            assert seen.startswith(FENCE) and seen.endswith(FENCE)
+            assert "invalid arguments" in json.loads(seen.replace(FENCE, ""))["error"]
             return {"content": None, "tool_calls": [call("save_reminder", **GOOD)]}
         return {"content": "Saved.", "tool_calls": []}
 

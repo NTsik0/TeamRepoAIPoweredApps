@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 from src.act import as_assistant, call_tool     # echo the model's turn; run one tool safely
+from src.guard import RULE, fence              # Lab 10: tool results are data, inside the fence
 from src.llm import complete_tools              # one model call that may ask for tools
 from src.tools import student_key, today, tools_for
 
@@ -21,7 +22,7 @@ Work in steps: first look the deadline up with find_deadlines, then propose save
 Use only a due date the student wrote in their message, as YYYY-MM-DD. The course document often names a week,
 not a date: never work a date out yourself. If the student gave no date, propose nothing and ask for the date.
 A proposed reminder is NOT saved: the student must confirm it. Never say it is saved.
-Finish with two or three sentences: what you proposed, and the course document's sentence it matches."""
+Finish with two or three sentences: what you proposed, and the course document's sentence it matches.""" + "\n" + RULE
 
 LOOP_TOOLS = ("find_deadlines", "save_reminder")    # ADAPT 2: not search_course_docs, the goal does not need it
 NEEDS_YES = {"save_reminder"}                       # ADAPT 3: the only tool that writes, in the student's name
@@ -67,7 +68,7 @@ def run(goal: str, user: str | None, llm=complete_tools, max_steps: int = MAX_ST
                 observation = outcome.get("result") or {"error": outcome["error"]}
             trace.append({"step": step, "tool": call["name"], "parked": call["name"] in NEEDS_YES})
             messages.append({"role": "tool", "tool_call_id": call["id"],              # OBSERVE
-                             "content": json.dumps(observation)})
+                             "content": fence(json.dumps(observation))})
     return finish("stopped", f"I stopped after {max_steps} steps. Nothing was saved.", user, proposed, trace)
 
 
