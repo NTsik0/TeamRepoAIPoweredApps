@@ -65,15 +65,15 @@ Ten items from `evals/golden.yaml`: factual 3, reasoning 2, edge 2, refusal 2, f
 
 ### A4 · Three named failures
 
-*Candidates from our own runs before Lab 9; replace any of them with failures from the Lab 9 live runs if those are better. Each still needs its last column.*
+*All three are from one live run: CI, 6 December 2026, run https://github.com/NTsik0/TeamRepoAIPoweredApps/actions/runs/47565260370 (step "golden set gate"), 7/10, right sources retrieved 10/10.*
 
 | # | The question | What came back (shortened) | Name | Where we saw it (results file or log line) | What we did (new item id, or fix pull request) |
 |---|---|---|---|---|---|
-| 1 | How many watch-checks count toward the grade? | "I can't answer that from the CS6920 course documents." (model: sources do not answer it), although `course/overview` was retrieved and says "best 8 of 10 count" | `should_have_answered` | `evals/results/2026-10-14-1942-live-k5.json` and `2026-10-14-1941-live-k8.json`, item g2 | `<g2 is already in the set; the fix is still open (docs/DESIGN-REVIEW.md, evaluation section). Fix pull request #...>` |
-| 2 | Who submits the Design Review team form, and what else is that person responsible for in the repo? | refused at k = 8: "citation list and [n] markers disagree" | `should_have_answered` | `evals/results/2026-10-14-1941-live-k8.json`, item g3 | k = 5 kept (`docs/decisions/0002-choosing-k.md`), merged in pull request #12; g3 passes live at k = 5 |
-| 3 | `<a question from the Lab 9 live runs>` | `<what came back>` | `<name>` | `<results file, item id>` | `<new item id, or fix pull request>` |
+| 1 | How many watch-checks count toward the grade? (g2) | refused: "sources do not answer it", although `course/overview` was retrieved and says "best 8 of 10 count". The same refusal in both October live runs | `should_have_answered` | the run above, item g2; `evals/results/2026-10-14-1942-live-k5.json` | First fix tried, one prompt line ("a fact stated in other words answers the question"): g2 still refused, reverted (commits `72e786d`, `7856726`). `<the fix that worked: pull request #...>` |
+| 2 | What is the word limit for the Design Review? (g6) | refused: "sources do not answer it", although `milestones/design-review` was retrieved; the page says "About 1,600 words" | `should_have_answered` | the run above, item g6 | `<fix pull request #..., or why we keep it failing>` |
+| 3 | I submitted HW1 on 22 October at 23:59. How much is my late penalty? (g7) | refused by our own check: "citation list and [n] markers disagree" | `should_have_answered` | the run above, item g7 | `<fix pull request #...>` |
 
-`<One sentence: which of the five names CourseMate produces most, and what in its design explains that. Our guess before the Lab 9 runs: should_have_answered, because every failed citation check becomes a refusal by design.>`
+CourseMate produces `should_have_answered` most: all three failures, and both October ones, are refusals of questions our sources answer. That is the price of our design choice in `src/answer.py`: every doubt, and every citation check that fails, becomes a refusal, never a guess. We chose that on purpose (a wrong deadline costs a student more than a refusal), and the three items keep the price visible.
 
 ---
 
