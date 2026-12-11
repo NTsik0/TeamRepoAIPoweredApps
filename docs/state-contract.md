@@ -24,3 +24,12 @@ One row per thing CourseMate remembers across turns. If it is not in this table,
 ## What changes the contract
 
 Any new row needs a decision record in `docs/decisions/` and tests for its scope, lifetime and deletion. Backups: there are none yet; when there are, the same deletion must reach them, or this promise is false.
+
+## The two logs (added for the Milestone 2 audit)
+
+Not memory: nothing here goes back into a prompt. Still personal data, because a question can contain a name.
+
+| What | Where | Scope | Lifetime | Deleted by |
+|---|---|---|---|---|
+| question text, status, retrieved chunks (no student id) | `logs/answers.jsonl` | every grounded answer | 30 days: `LOG_LIFETIME` in `src/retention.py` | `retention.prune_logs()` at startup |
+| tool call, its arguments, the student's hash (never the id) | `logs/tools.jsonl` | every tool call | 30 days: `LOG_LIFETIME` in `src/retention.py` | `retention.prune_logs()` at startup |

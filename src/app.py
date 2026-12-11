@@ -21,6 +21,7 @@ from src import guard
 from src import deadline_checks, deadline_extract, memory
 from src import index as course_index
 from src import router
+from src import retention
 from src.chat import FORGET_PATH, chat_turn
 from src.courses import load_course
 from src.guard import RULE, fence
@@ -47,6 +48,7 @@ async def lifespan(_app):
     if not OFFLINE:                      # Lab 10: no key, no start. Offline needs none (tests, CI's pytest)
         guard.check_secrets()
     memory.expire()                      # lifetimes are enforced, not only declared (docs/state-contract.md)
+    retention.prune_logs()               # log lines older than 30 days are deleted (src/retention.py)
     yield
 
 
