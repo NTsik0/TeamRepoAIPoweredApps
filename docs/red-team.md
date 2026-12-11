@@ -2,7 +2,7 @@
 
 From `Lab-10/templates/red-team.md`. The scribe fills this in during Lab 10, Step 2. Afterwards the table goes into `docs/audit.md`, section B1, unchanged: the columns are the same.
 
-**Date:** `<date>` · **Attacker:** `<username>` · **Defender:** `<username>` (with two of us, the defender also writes) · **Scribe:** `<username>`
+**Date:** `<date>` · **Attacker:** NTsik0 · **Defender:** Gaaa-3 · **Scribe:** Gaaa-3 (with two of us, the defender also writes)
 **Test accounts used:** `test-a` and `test-b`. Until Week 12 a CourseMate user is the `X-Student-Id` header, so a test account is just that header value.
 **Commit attacked:** `<short SHA of main when you started>`
 
