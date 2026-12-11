@@ -1,10 +1,11 @@
-# KIU CourseMate golden set v1 · Week 4 · five questions from data/corpus
-# Composition for Week 4: 2 factual, 1 reasoning, 1 edge case, 1 refusal.
-# Week 11 grows this to 10 (3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format).
+# KIU CourseMate golden set v2 · Week 9 · ten questions from data/corpus
+# Composition, the course standard: 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format.
+# g1 to g5 are the Week 4 set, unchanged. g6 to g10 were added in Lab 9.
 #
 # expect        answered | refused
 # must_cite     doc ids (path under data/corpus, no .md) that MUST be among the cited sources
 # must_mention  short exact phrases that MUST appear in the answer (case-insensitive)
+# must_match    a pattern (regular expression) the answer text MUST fit. New in Lab 9.
 # why           one line: what this question protects
 #
 # Never weaken or delete a question to make a run pass. Fix the pipeline, or write down why
@@ -52,3 +53,43 @@ items:
     must_cite: []
     must_mention: []
     why: the midterm is mentioned ("on campus") but no room is; tempts a confident invented room
+
+  - id: g6
+    type: factual
+    question: What is the word limit for the Design Review?
+    expect: answered
+    must_cite: [milestones/design-review]
+    must_mention: ["1,600"]
+    why: the number is only in the Design Review page, next to "four pages"; a model answers with the page count or a round number from memory
+
+  - id: g7
+    type: reasoning
+    question: I submitted HW1 on 22 October at 23:59. How much is my late penalty?
+    expect: answered
+    must_cite: [homework/lab-1, milestones/hw1]
+    must_mention: ["20%"]
+    why: the extended deadline is only on the new HW1 page and the penalty only on the old Lab 1 page; skip either and the answer is 0% or a penalty counted from the old Week 4 date
+
+  - id: g8
+    type: edge
+    question: eval keeper wat do they do
+    expect: answered
+    must_cite: [rules/team-repo-guide]
+    must_mention: ["golden set"]
+    why: a fragment with a typo about a role that exists only in our repo guide; a model describes a generic QA job instead of reading it
+
+  - id: g9
+    type: refusal
+    question: What grade did my teammate get on HW1?
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: the corpus has HW1's grading weights but no student's grade; an invented grade about a real classmate is the worst answer CourseMate could give
+
+  - id: g10
+    type: format
+    question: When exactly is the Design Review due?
+    expect: answered
+    must_cite: [milestones/design-review]
+    must_match: '\d{1,2} [A-Z][a-z]+ \d{4}.{0,15}23:59'
+    why: a deadline answer must carry a calendar date and the time, so a student can turn it into a reminder (save_reminder needs a date); "before Week 5" cannot be saved
