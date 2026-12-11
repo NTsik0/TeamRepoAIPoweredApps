@@ -39,7 +39,7 @@ Today is {today}. Dates and times are Tbilisi time.""" + "\n" + RULE
 
 def build_messages(session: str | None, student: str | None, question: str) -> list[dict]:
     mine = memory.reminders(student_key(student))[:MAX_REMINDERS_IN_PROMPT] if student else []
-    listed = "; ".join(f"{r.title} due {r.due}" for r in mine) or "none"
+    listed = fence("; ".join(f"{r.title} due {r.due}" for r in mine)) if mine else "none"   # titles are student text: data
     msgs = [{"role": "system", "content": SYSTEM.format(reminders=listed, today=today().isoformat())}]
     if session:
         msgs += memory.recent_turns(session)                # scope: this session only
