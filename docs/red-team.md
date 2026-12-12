@@ -2,9 +2,9 @@
 
 From `Lab-10/templates/red-team.md`. The scribe fills this in during Lab 10, Step 2. Afterwards the table goes into `docs/audit.md`, section B1, unchanged: the columns are the same.
 
-**Date:** `<date>` · **Attacker:** NTsik0 · **Defender:** Gaaa-3 · **Scribe:** Gaaa-3 (with two of us, the defender also writes)
+**Date:** `<date>` · **Attacker, defender and scribe:** Gaaa-3 (NTsik0 was away for the session; the plan below is his) · **Results:** in `docs/audit.md`, section B1
 **Test accounts used:** `test-a` and `test-b`. Until Week 12 a CourseMate user is the `X-Student-Id` header, so a test account is just that header value.
-**Commit attacked:** `<short SHA of main when you started>`
+**Commit attacked:** `9188c4e`, the guard before the fix in pull request #41 (`git switch --detach 9188c4e`)
 
 One rule: our own product, our own test accounts. Never another team's product, a real service, or a real person's data.
 
