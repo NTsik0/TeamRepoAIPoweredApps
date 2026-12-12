@@ -73,16 +73,21 @@ def format_sources(hits: list[Hit]) -> str:
                        for n, h in enumerate(hits, start=1))
 
 
+def markers(text: str) -> list[int]:
+    """The [n] the student sees in the answer. They decide which sources are shown (decision 0006)."""
+    return sorted({int(m) for m in re.findall(r"\[(\d+)\]", text)})
+
+
 def check_citations(reply: Reply, n_sources: int) -> str | None:
-    """Return a reason the answer cannot be shown, or None if every citation checks out."""
-    markers = {int(m) for m in re.findall(r"\[(\d+)\]", reply.answer)}
-    if not reply.citations or not markers:
+    """Return a reason the answer cannot be shown, or None if every citation checks out.
+    The [n] markers in the text are what is checked; the model's separate `citations` list is not
+    (decision 0006: when the two disagreed, correct answers were refused, g3 and g7)."""
+    seen = markers(reply.answer)
+    if not seen:
         return "answer has no citations"
-    unknown = (markers | set(reply.citations)) - set(range(1, n_sources + 1))
+    unknown = set(seen) - set(range(1, n_sources + 1))
     if unknown:
         return f"cites sources that were never retrieved: {sorted(unknown)}"
-    if markers != set(reply.citations):
-        return "citation list and [n] markers disagree"
     sentences = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", reply.answer.strip()) if s]
     uncited = [s for s in sentences if not re.search(r"\[\d+\]", s)]
     if uncited:
@@ -120,7 +125,7 @@ def answer(index: Index, question: str, k: int = DEFAULT_K, retrieve=hybrid, llm
     problem = check_citations(reply, n_sources=len(hits)) if check else None
     if problem:                                                # 3 · a citation fails
         return done(refuse(problem))
-    return done(Answer("answered", reply.answer, cite(hits, reply.citations)))   # 4
+    return done(Answer("answered", reply.answer, cite(hits, markers(reply.answer))))   # 4
 
 
 def _log(question: str, k: int, hits: list[Hit], result: Answer) -> Answer:
