@@ -106,3 +106,14 @@ def test_the_sources_shown_are_the_markers_in_the_text(index):
     """Decision 0006: the model lists [1, 2] but the text cites only [1]: answered, one source shown."""
     result = answer(index, "What is the late penalty for HW1?", llm=model_says("Minus 10% per 24 hours [1].", [1, 2]))
     assert result.status == "answered" and [s["n"] for s in result.sources] == [1]
+
+
+def test_grouped_citations(index):
+    result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 2].', [1, 2]))
+    assert result.status == 'answered'
+    assert [s['n'] for s in result.sources] == [1, 2]
+
+
+def test_grouped_unknown_citation(index):
+    result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 99].', [1, 99]))
+    assert result.status == 'refused'

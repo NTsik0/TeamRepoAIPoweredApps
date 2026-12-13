@@ -120,6 +120,7 @@ def answer(index: Index, question: str, k: int = DEFAULT_K, retrieve=hybrid, llm
     raw = llm(PROMPT.format(sources=format_sources(hits), question=question),
               schema=Reply.model_json_schema())
     reply = Reply.model_validate(raw)                          # the shape, checked
+    reply.answer = re.sub(r'\[(\d+(?:\s*,\s*\d+)+)\]', lambda m: ''.join(f'[{n.strip()}]' for n in m.group(1).split(',')), reply.answer)
     if not reply.grounded:                                     # 2 · the model says no
         return done(refuse("model: sources do not answer it"))
     problem = check_citations(reply, n_sources=len(hits)) if check else None
