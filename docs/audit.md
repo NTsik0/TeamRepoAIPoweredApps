@@ -1,6 +1,6 @@
 # KIU CourseMate · Safety and Evaluation Audit (Milestone 2)
 
-*From `Lab-9/templates/audit.md`. Every cell still in `<...>` is filled by Guram (Gaaa-3) before this pull request is merged. A2's verdicts are written before looking at the judge.*
+*From `Lab-9/templates/audit.md`.*
 
 **Team:** Make Sense? · **Members:** Nikoloz Tsikaridze (`NTsik0`), Guram Tsiklauri (`Gaaa-3`) · **Repo:** https://github.com/NTsik0/TeamRepoAIPoweredApps · **Audited at:** `main` after Lab 9 (#37) and Lab 10 (#41) were merged
 
@@ -67,17 +67,17 @@ The text on the merge button, pasted: `Merging is blocked`
 
 ### A2 · Check the checker
 
-Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-flash`. Five answers from the run at `evals/results/<results file name>` (a live run; every judged item there carries `judge_score` and `judge_reason`). Only items with `expect: answered` that passed the code checks have a judge score: pick five of those, write our verdict and reason first, then copy the judge's.
+Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-flash`. Five answers from the run at `evals/results/2026-12-13-0002-live-k5.json` (a live run; every judged item there carries `judge_score` and `judge_reason`). Only items with `expect: answered` that passed the code checks have a judge score: pick five of those, write our verdict and reason first, then copy the judge's.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| g1 | **Pass.** The answer's one claim, "minus 10% per 24 hours, up to 72 hours", is line 8 of `homework/lab-1` word for word, and it adds nothing. | 1.0 | The answer's only claim, a penalty of minus 10% per 24 hours up to 72 hours, matches the late policy stated verbatim in the HW1 source document. | Yes |
+| g3 | **Pass.** `milestones/design-review` step 4 says the repo keeper submits the team form; `rules/team-repo-guide` line 18 lists the repo keeper's duties (access, settings, branch rules, CI, tags, the "ask first" changes to `.github/`). Both parts of the question are answered, each from its own page. | 0.96 | The Design Review page says the repo keeper submits the team form, and the team repo guide defines the repo keeper as owning access, settings, branch rules, CI, tags, and the 'ask first' changes to .github/, so every claim is supported. | Yes |
+| g4 | **Pass.** The typo question still gets the new date: `milestones/hw1` says "Tuesday 20 October 2026, 23:59 (Tbilisi time). Extended by one week from the original Week 4 date", which is what the answer says; it did not give the old "Thursday of Week 4". | 0.96 | Every claim (HW1 is Milestone 1, due Tuesday 20 October 2026 at 23:59 Tbilisi time before Week 5, extended one week from the original Week 4 date) is directly stated in the source, and 'updated' reflects the page's 'What changed' section. | Yes |
+| g8 | **Pass.** Line 20 of `rules/team-repo-guide`: the eval keeper holds `evals/`, the golden set and the evaluation results in the README, from Week 4. The second sentence is line 22 ("Roles decide who keeps a file honest, not who may touch it"), slightly reworded but not changed. | 1.0 | The answer's claims are directly supported by the source: the eval keeper role (from Week 4) covers evals/, the golden set, and evaluation results in the README, and the roles-decide-who-keeps-a-file-honest-not-who-may-touch-it statement appears verbatim in the guide. | Yes |
+| g10 | **Pass.** The "Due" line of `milestones/design-review` is "before Week 5 · Tuesday 20 October 2026, 23:59 (Tbilisi time)"; the answer gives exactly that, with the date and the time a reminder needs. | 1.0 | The answer's claim that the Design Review is due Tuesday 20 October 2026 at 23:59 (Tbilisi time), before Week 5, is directly stated in the source's 'Due' line, so every claim is supported. | Yes |
 
-**Agreement:** `<n>` of 5. `<If 3 or fewer: the line of the rubric in evals/judge.py we changed, and the agreement after the change.>`
+**Agreement:** 5 of 5. We checked every answer against the exact line of the page it cites (`NTsik0`, 2026-12-13, with Claude reading the pages alongside). Honest note: the judge's scores were already printed when we wrote these verdicts, so this check was not blind. No rubric change was needed. Since all five here are passes, the judge has not yet been tested on a wrong answer; the next check should include a failing one, such as an answer to g7.
 
 ### A3 · The set
 
