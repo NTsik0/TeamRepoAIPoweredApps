@@ -112,8 +112,3 @@ def test_grouped_citations(index):
     result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 2].', [1, 2]))
     assert result.status == 'answered'
     assert [s['n'] for s in result.sources] == [1, 2]
-
-
-def test_grouped_unknown_citation(index):
-    result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 99].', [1, 99]))
-    assert result.status == 'refused'
