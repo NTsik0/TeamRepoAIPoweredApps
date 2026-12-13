@@ -110,7 +110,6 @@ Format:
 - **Came back wrong:** (1) The starter's `temporary()` knows the OpenAI SDK's errors, but `complete_tools()` uses `httpx`, which puts the status on `error.response` and calls a refused connection `ConnectError`. Untouched, a real 503 from OpenRouter would have been raised instead of trying Haiku: the chain would never have fired. (2) Through the router, a plain question reaches `complete_tools()` with `tools=[]`, which sent `"tools": []` to OpenRouter; it now sends no `tools` field when there are none. (3) The starter logs `ts` as epoch seconds; AGENTS.md says UTC ISO 8601. (4) The offline stand-in model (`src/offline.py`) crashes when the Lab 7 loop hands it a parked action; that was already true before today, so the loop test scripts the second model the way `tests/test_agent.py` does.
 - **Caught by:** reading the starter against `src/llm.py` (1 to 3); running the loop test (4). Three mutations, each caught by `tests/test_router.py`: the starter's own `temporary()` put back (3 tests fail), `except Exception: continue` (4 fail), tool turns cached (1 fails). All restored.
 - **Verified:** plain `pytest`, offline with no key: 165 passed (14 new in `tests/test_router.py`).
-<<<<<<< HEAD
 - **Verified live:** 2026-12-12, on my machine with the course key: one question through `complete()` twice. `logs/router.jsonl`: `{"job": "chat", "outcome": "ok", "model": "google/gemini-3.8-flash", "place": 1, "cost_usd": 0.000196, "ms": 2934}`, then `{"job": "chat", "outcome": "cache", "saved_usd": 0.000196}`: the first model answered, the second call was free. The `/plan` run was not done before the deadline.
 - **AGENTS.md change:** one "Always" line: every model call goes through `complete()`, with the calls that still do not.
 - **Cost:** one session; 0 live model calls by the agent.
@@ -127,8 +126,3 @@ Format:
 - **Decision:** `<approved by ... and merged, pull request #...>`
 - **AGENTS.md change:** one "Always" line: a change to a prompt, a model name or the pipeline goes through a pull request, and the golden set gate must be green. The router line names the judge as its one deliberate exception. The tests convention now says that CI also runs the golden set live.
 - **Cost:** one session; 0 live model calls by the agent.
-=======
-- **Verified live:** not yet. Before merging I run one question through `complete()` twice and read `logs/router.jsonl` (first line `ok` with `place: 1`, second `cache`), then one `/plan` run, and write the result here.
-- **AGENTS.md change:** one "Always" line: every model call goes through `complete()`, with the calls that still do not.
-- **Cost:** one session; 0 live model calls by the agent.
->>>>>>> origin/main
