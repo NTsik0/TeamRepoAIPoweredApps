@@ -35,3 +35,10 @@ def index():
 def fresh_state(tmp_path, monkeypatch):
     """Every test starts with no saved reminders."""
     monkeypatch.setenv("COURSEMATE_STATE_DIR", str(tmp_path / "state"))
+
+
+@pytest.fixture(autouse=True)
+def _a_fresh_minute_for_every_test():
+    """Lab 10: the guard counts requests per user per minute in memory. Every test starts at zero."""
+    from src import guard
+    guard.SEEN.clear()
