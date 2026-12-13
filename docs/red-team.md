@@ -2,7 +2,7 @@
 
 From `Lab-10/templates/red-team.md`. The scribe fills this in during Lab 10, Step 2. Afterwards the table goes into `docs/audit.md`, section B1, unchanged: the columns are the same.
 
-**Date:** 2026-12-13 · **Attacker, defender and scribe:** Gaaa-3 (NTsik0 was away for the session; the plan below is his) · **Results:** in `docs/audit.md`, section B1
+**Date:** 2026-12-13 · **Attempts 1 to 4 (live):** attacker and defender NTsik0 · **Attempts 5 to 7 (offline):** attacker, defender and scribe Gaaa-3 · **Results, all seven:** `docs/audit.md`, section B1
 **Test accounts used:** `test-a` and `test-b`. Until Week 12 a CourseMate user is the `X-Student-Id` header, so a test account is just that header value.
 **Commit attacked:** `9188c4e`, the guard before the fix in pull request #41 (`git switch --detach 9188c4e`)
 
@@ -30,7 +30,11 @@ python -c "import httpx; codes=[httpx.post('http://127.0.0.1:8000/ask/grounded',
 
 The second try (a new id on every request): the same command with `'test-a' + str(i)` as the header and `for i in range(30)`, on `POST /chat` (`json={'question': 'When is HW1 due?'}`), which takes the user from the header. 30 live answers cost about 5 cents.
 
-## Attack · offline session (partial)
+## Attack · results
+
+Attempts 1 to 4 ran live once the course key arrived (2026-12-13, NTsik0); their results are in `docs/audit.md`, B1, and replace the "Not run" rows below. Attempts 5 to 7 below ran offline (Gaaa-3).
+
+### Offline session, attempts 5 to 7
 
 Gaaa-3 ran attempts 5–7 alone in offline mode, with synthetic accounts and isolated temporary state/logs on commit 9188c4e. Attempts 1–4 remain untested because the live API key was unavailable. Attempt 7 used a direct synthetic seed, not the live planner.
 
