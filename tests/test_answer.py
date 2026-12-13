@@ -37,8 +37,12 @@ def test_citation_to_a_source_never_retrieved_is_rejected():
     assert "never retrieved" in problem and "7" in problem
 
 
-def test_markers_and_list_must_agree():
-    assert "disagree" in check_citations(reply("Five points [1].", [1, 2]), 5)
+def test_the_markers_decide_not_the_models_separate_list():
+    """Decision 0006: a list that names a source the text does not mark is no reason to refuse,
+    and a list cannot add a source the student never sees. No markers is still a refusal."""
+    assert check_citations(reply("Five points [1].", [1, 2]), 5) is None
+    assert check_citations(reply("Five points.", [1]), 5) == "answer has no citations"
+    assert "never retrieved" in check_citations(reply("Five points [9].", [1]), 5)
 
 
 def test_every_sentence_needs_a_citation():
@@ -96,3 +100,20 @@ def test_reply_schema_forbids_extra_fields():
     with pytest.raises(Exception):
         Reply.model_validate({"answer": "x [1].", "citations": [1], "grounded": True, "confidence": 0.9})
     assert Reply.model_json_schema()["additionalProperties"] is False
+
+
+def test_the_sources_shown_are_the_markers_in_the_text(index):
+    """Decision 0006: the model lists [1, 2] but the text cites only [1]: answered, one source shown."""
+    result = answer(index, "What is the late penalty for HW1?", llm=model_says("Minus 10% per 24 hours [1].", [1, 2]))
+    assert result.status == "answered" and [s["n"] for s in result.sources] == [1]
+
+
+def test_grouped_citations(index):
+    result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 2].', [1, 2]))
+    assert result.status == 'answered'
+    assert [s['n'] for s in result.sources] == [1, 2]
+
+
+def test_grouped_unknown_citation(index):
+    result = answer(index, 'When is HW1 due?', llm=model_says('The deadline was updated [1, 99].', [1, 99]))
+    assert result.status == 'refused'

@@ -1,4 +1,4 @@
-"""The golden set itself: its scorer, its composition, and an offline run at k=5."""
+"""The golden set itself: its scorer, its composition, and an offline retrieval check at k=8."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -36,8 +36,11 @@ def test_score_fails_an_answer_where_a_refusal_was_expected():
     assert not ok and why[0].startswith("expected refused")
 
 
-def test_golden_set_follows_the_week_4_composition():
-    assert Counter(i["type"] for i in GOLDEN["items"]) == {"factual": 2, "reasoning": 1, "edge": 1, "refusal": 1}
+def test_golden_set_follows_the_week_9_composition():
+    """Lab 9: the course standard, 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format, each with a why."""
+    assert Counter(i["type"] for i in GOLDEN["items"]) == {"factual": 3, "reasoning": 2, "edge": 2,
+                                                           "refusal": 2, "format": 1}
+    assert all(i.get("why") for i in GOLDEN["items"])
     assert GOLDEN["threshold"] == 0.70
 
 
