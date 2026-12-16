@@ -25,7 +25,7 @@ def live(monkeypatch):
 
     def post(url, headers, json, timeout):
         sent[url] = json
-        if url == llm.OPENROUTER_EMBED_URL:
+        if url == llm.endpoint("embed", "embeddings"):
             return FakeResponse({"model": llm.EMBED_MODEL, "usage": {"prompt_tokens": 12},
                                  "data": [{"embedding": [3.0, 4.0]} for _ in json["input"]]})
         return FakeResponse({"model": "google/gemini-3.8-flash",
@@ -49,7 +49,7 @@ def test_cost_uses_the_listed_prices():
 def test_text_only_call_sends_no_image_and_logs_cost(monkeypatch):
     sent = live(monkeypatch)
     out = llm.complete_json("question", schema={"type": "object"})
-    body = sent[llm.OPENROUTER_URL]
+    body = sent[llm.endpoint(None, "chat/completions")]
     assert [p["type"] for p in body["messages"][0]["content"]] == ["text"]
     assert body["temperature"] == 0 and body["response_format"]["type"] == "json_schema"
     assert out["grounded"] is True
@@ -60,14 +60,14 @@ def test_text_only_call_sends_no_image_and_logs_cost(monkeypatch):
 def test_image_call_attaches_the_image(monkeypatch):
     sent = live(monkeypatch)
     llm.complete_json("read this announcement", image=b"\xff\xd8", schema={"type": "object"})
-    content = sent[llm.OPENROUTER_URL]["messages"][0]["content"]
+    content = sent[llm.endpoint(None, "chat/completions")]["messages"][0]["content"]
     assert content[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
 
 
 def test_embed_returns_unit_vectors_and_logs_an_embed_line(monkeypatch):
     sent = live(monkeypatch)
     v = llm.embed(["a", "b"])
-    assert sent[llm.OPENROUTER_EMBED_URL]["model"] == llm.EMBED_MODEL
+    assert sent[llm.endpoint("embed", "embeddings")]["model"] == llm.EMBED_MODEL
     assert v.shape == (2, 2) and np.allclose(v[0], [0.6, 0.8])
     last = json.loads(open(os.environ["COURSEMATE_LOG_PATH"]).read().splitlines()[-1])
     assert last["kind"] == "embed"

@@ -51,7 +51,7 @@ Error (4xx/5xx), always this shape:
 - **AC5 · Cost and latency cap.** Context sent to the model is at most 3 sections and 4,000 characters; `max_tokens` is 300. That is about 1,300 prompt tokens and 300 completion tokens, so at gemini-3.8-flash prices one answer costs at most about $0.0021. Checked by: unit test on the prompt builder; p95 latency from the usage log in Week 4.
 
 ## Constraints
-- Python 3.11, FastAPI, OpenRouter. Model from env `COURSEMATE_MODEL`, default `google/gemini-3.8-flash`.
+- Python 3.11, FastAPI, OpenRouter. Model from a path in `src/providers.py`, picked by env `COURSEMATE_PATH` (default `cheap`, `google/gemini-3.8-flash`; Lab 11).
 - Key only from env `OPENROUTER_API_KEY`. Tests never call a real model and need no key.
 - Retrieval in Weeks 2 to 3 is keyword overlap over sections. Embeddings replace it in Week 4 (decision record 0001).
 

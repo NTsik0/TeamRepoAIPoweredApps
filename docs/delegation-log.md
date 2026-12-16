@@ -139,3 +139,14 @@ Format:
 - **Decision:** `<approved by ... and merged, pull request #...>`
 - **AGENTS.md change:** one "Always" line: every endpoint that reaches a model calls `allow()` first, text we did not write goes through `fence()`, and no key is ever in a file.
 - **Cost:** one session; 0 live model calls by the agent.
+
+### Entry 12 · Lab 11: Portable Core
+- **Task:** Lab 11 Steps 1 and 2 and the studio, on the "on track" row: every model name and supplier into one table (`src/providers.py`), `src/llm.py` as the only file that talks to a supplier, `tests/test_seam.py`, a second path, `evals/benchmark.py`, the pattern map in the README, the AGENTS.md line. Branch `slice-lab11-portable` from `main`.
+- **Delegated to:** Claude (Opus 5.5), pointed at `Lab-11/README.md`, the templates and `campuspulse-portable`. Rung 3.
+- **Plan check:** I chose the second path that protects us best: another supplier, Gemini from Google itself (`direct`), because our Lab 8 backup is already "another model, same gateway". `open-hosted` (an open model through OpenRouter) was added as a third path that works with the key we have.
+- **Came back wrong:** (1) The starter's `src/llm.py` would have replaced ours (JSON answers, tools, streaming, embeddings, all on `httpx`), so ours was adapted instead: URL, key and model come from `providers.where(path)`, and every log line names its path. (2) Compatible is not identical: our calls sent OpenRouter's own fields (`reasoning`, `usage`); `extras()` sends Google its names (`reasoning_effort`, `stream_options`). (3) The benchmark starter times `ask()`; our runner calls `answer()`, so that is what is timed, and offline it skips the judge like `run_golden` does. (4) Tokens per question are read from our `logs/usage.jsonl`, not guessed. (5) `tests/test_llm_week4.py` read OpenRouter's address from `llm`; it now asks `llm.endpoint()`. The legacy `/ask` usage line keeps its exact fields (AC4).
+- **Verified:** the seam test found 4 files naming a model before (`src/llm.py`, `src/router.py`, `src/answer.py`, `evals/judge.py`); now only `src/providers.py` does. Two tests of ours: the judge is never the answering family, and `COURSEMATE_PATH=direct` moves every chat call and the head of the chain. Plain `pytest`, offline: 185 passed. `python -m evals.benchmark cheap open-hosted --no-save` offline: the table fills in (offline numbers say nothing about the models).
+- **Verified live:** `<one real question on the new path, and the last line of logs/usage.jsonl naming it; then python -m evals.benchmark cheap direct (or open-hosted): the table in docs/paths.md>`
+- **Decision:** `<docs/decisions/0007-the-default-path.md, and the pull request>`
+- **AGENTS.md change:** "Model names live only in `src/providers.py`; `tests/test_seam.py` enforces it." The conventions line now says which path answers (`COURSEMATE_PATH`) instead of `COURSEMATE_MODEL`.
+- **Cost:** one session; 0 live model calls by the agent.

@@ -27,6 +27,7 @@ from pathlib import Path
 import yaml
 
 from evals.judge import JUDGE_MODEL, THRESHOLD, judge
+from src.providers import where
 from src.answer import DEFAULT_K, answer
 from src.index import load
 from src.llm import CHAT_MODEL, OFFLINE, embed_model_name
@@ -94,7 +95,7 @@ def run(k: int = DEFAULT_K, judge=judge) -> dict:
               "mode": "offline" if OFFLINE else "live",
               "chat_model": "offline/extractive" if OFFLINE else CHAT_MODEL,
               "embed_model": embed_model_name(), "k": k,
-              "judge_model": JUDGE_MODEL if judge else None,
+              "judge_model": where(JUDGE_MODEL)[2] if judge else None,     # Lab 11: the path's model, from the table
               "passed": passed, "total": len(rows), "pass_rate": round(passed / len(rows), 2),
               "threshold": spec["threshold"], "retrieval_rate": round(found / len(rows), 2), "items": rows}
     RESULTS.mkdir(parents=True, exist_ok=True)
