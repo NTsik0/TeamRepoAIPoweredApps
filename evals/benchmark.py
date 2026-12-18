@@ -62,6 +62,10 @@ def tokens_per_question() -> tuple[int, int, str]:
 
 
 TOKENS_IN, TOKENS_OUT, TOKENS_FROM = tokens_per_question()
+
+# Seconds to wait before each question, per path. Google's free tier allows only a few requests a
+# minute and answered our first back-to-back run with 429 (2026-12-19). The pause is not in the wait.
+PAUSE_S = {"direct": 7}
 HEADER = ["PATH", "MODEL", "USD PER 1,000 QUESTIONS", "GOLDEN SET", "MEDIAN WAIT"]
 
 
@@ -72,7 +76,10 @@ def one_path(out: str) -> None:
     waits: list[int] = []
     their_answer = runner.answer
 
+    pause = PAUSE_S.get(os.environ.get(PATH_VARIABLE, ""), 0)
+
     def timed(*args, **kwargs):
+        time.sleep(pause)                        # outside the stopwatch
         started = time.perf_counter()
         try:
             return their_answer(*args, **kwargs)
@@ -93,8 +100,9 @@ def measure(path: str) -> dict:
                               capture_output=True, text=True, timeout=1800)
         if out.exists():
             return json.loads(out.read_text(encoding="utf-8"))
-        last = ((done.stderr or done.stdout).strip().splitlines() or ["no output"])[-1]
-        return {"error": last[:110]}
+        lines = (done.stderr or done.stdout).strip().splitlines() or ["no output"]
+        reason = next((l for l in reversed(lines) if "Error" in l or "error" in l), lines[-1])
+        return {"error": reason.split(" for url")[0].strip()[:110]}
 
 
 def price_per_1000(model: str) -> str:
@@ -123,6 +131,8 @@ def table(paths: list[str], results: list[dict]) -> str:
             f"\n\nPrices from the price pages, checked {PRICES_CHECKED}, for {TOKENS_IN} tokens in and "
             f"{TOKENS_OUT} out per question ({TOKENS_FROM}). Golden set (judge included) and wait "
             f"measured on {today}.\n" +
+            "".join(f"\n`{p}`: a {PAUSE_S[p]} s pause before each question (the supplier's free-tier rate "
+                    f"limit), not counted in the wait.\n" for p in paths if p in PAUSE_S) +
             ("\nOffline run: every answer was a stand-in, so the golden set and the wait show that the "
              "table works, not how the models compare. Run it live before you commit this file.\n"
              if OFFLINE else ""))
