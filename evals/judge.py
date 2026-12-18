@@ -16,7 +16,7 @@ import re
 from src.llm import complete_tools as one_call      # ADAPT 0: our one model call; since Lab 8 it takes
                                                     # (messages, tools, timeout=..., model=...)
 
-JUDGE_MODEL = "anthropic/claude-haiku-5.5"          # ADAPT 1: answers come from google/gemini-3.8-flash
+JUDGE_MODEL = "judge"                                # ADAPT 1: a path in src/providers.py, never the answering family
 THRESHOLD = 0.70                                    # the course standard; raise it later, never lower it
 
 # ADAPT 2: the first line says what CourseMate is. The scoring question is the starter's, unchanged.

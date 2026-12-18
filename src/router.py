@@ -23,10 +23,12 @@ import httpx
 
 # ADAPT 0: our one model call. complete_tools() takes (messages, tools, timeout=..., model=...)
 # since Week 8 and returns {"content", "tool_calls", "reasoning_details", "usage"}.
+# Lab 11: `model` carries a PATH name; the models behind the names live only in src/providers.py.
 from src.llm import complete_tools
+from src.providers import DEFAULT, PATHS
 
 CHAINS = {                                      # ADAPT 1: per job, who answers, in order. Two companies.
-    "chat": ["google/gemini-3.8-flash", "anthropic/claude-haiku-5.5"],   # plan line 2
+    "chat": [DEFAULT] + [p for p in ("cheap", "backup") if p != DEFAULT],   # plan line 2: starts on COURSEMATE_PATH
 }
 TIMEOUT_S = 15                                  # ADAPT 2: plan line 3, just above our measured p95 of 14.1 s
 CACHE_TTL_S = 600                               # ADAPT 3: plan line 4, a corrected course document must show within 10 min
@@ -63,11 +65,11 @@ def complete(messages: list[dict], tools: list[dict] | None = None, job: str = "
         except Exception as error:
             if not temporary(error):
                 raise                                                     # our bug: fail loudly
-            note(job, "failed", model=model, place=place, why=type(error).__name__)
+            note(job, "failed", path=model, model=PATHS[model][1], place=place, why=type(error).__name__)
             continue                                                      # their outage: next model
         if not tools:
             CACHE[key] = (time.time(), answer)                            # only plain answers are reused
-        return note(job, "ok", answer, model=model, place=place, cost_usd=cost(answer),
+        return note(job, "ok", answer, path=model, model=PATHS[model][1], place=place, cost_usd=cost(answer),
                     ms=int((time.perf_counter() - started) * 1000))
     return note(job, "exhausted", {"content": SORRY, "tool_calls": [], "degraded": True})
 

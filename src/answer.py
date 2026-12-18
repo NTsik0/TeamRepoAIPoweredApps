@@ -20,13 +20,13 @@ from pydantic import BaseModel, ConfigDict
 
 from src.guard import RULE, fence
 from src.index import Index
-from src.llm import complete_json, embed_model_name
+from src.llm import OFFLINE, complete_json
 from src.search import Hit, hybrid
 
 # Below this cosine score nothing retrieved is about the question. Each embedding model has
 # its own scale, so each gets its own value. Offline: real course questions score 0.17 to 0.64,
 # gibberish 0.11 (measured 2026-10-14). Live: starting value, tuned on the live golden run.
-DEFAULT_MIN_SCORE = {"openai/text-embedding-3-small": 0.25, "offline/trigram-hash": 0.15}
+DEFAULT_MIN_SCORE = {"live": 0.25, "offline": 0.15}   # Lab 11: by mode, not by model name (src/providers.py)
 ANSWER_LOG = Path(os.environ.get("COURSEMATE_ANSWER_LOG", "logs/answers.jsonl"))
 REFUSAL = "I can't answer that from the CS6920 course documents."
 DEFAULT_K = 5   # decision 0002: live, k=5 passed 4/5 and k=8 passed 3/5
@@ -34,7 +34,7 @@ DEFAULT_K = 5   # decision 0002: live, k=5 passed 4/5 and k=8 passed 3/5
 
 def min_score() -> float:
     env = os.environ.get("COURSEMATE_MIN_SCORE")
-    return float(env) if env else DEFAULT_MIN_SCORE.get(embed_model_name(), 0.25)
+    return float(env) if env else DEFAULT_MIN_SCORE["offline" if OFFLINE else "live"]
 
 
 class Reply(BaseModel):              # what we ask the model for
