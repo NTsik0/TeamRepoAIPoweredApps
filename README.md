@@ -75,7 +75,7 @@ The page from the Week 12 lecture (slide 4) for our repo: pick any two rows and 
 | Right sources retrieved | | 10/10, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
 | Refusals when the documents do not answer | 100% | 2/2 golden refusals (g5, g9) refused, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
 | Cost per question | under $0.003 | **$0.0013** ($1.34 per 1,000 on 2026-12-26; prices checked 2026-12-08) | [docs/paths.md](docs/paths.md) |
-| Latency | p95 under 3 s | golden set median **3.5 s**; every chat call in our log (91, judge runs included): p50 **2.6 s**, p95 **9.2 s** (2026-12-26; 14.1 s in Week 4). Not met; the chat page streams, so the first words come sooner | [docs/paths.md](docs/paths.md), `evals/results/usage-2026-12-26-0143.json` on our machine |
+| Latency | p95 under 3 s | golden set median **3.5 s**; every chat call in our log (91, judge runs included): p50 **2.6 s**, p95 **9.2 s** (2026-12-26; 14.1 s in Week 4). Not met; the chat page streams, so the first words come sooner | [docs/paths.md](docs/paths.md); `python -m evals.usage_summary` on 2026-12-26 |
 | Red team | | 7 attempts on our own product, 1 finding fixed with a test (pull request #41) | [docs/audit.md](docs/audit.md), B1 and B2 |
 
 **Lab 11 checkpoint:** all five checks are done: `tests/test_seam.py` and `pytest` pass and CI is green on `main`; `cheap` and `direct` each answered a real question; `docs/paths.md` is dated (2026-12-19) and live; decision 0007 names the default and cites the table. Tag `lab11-portable` is on `main`.
