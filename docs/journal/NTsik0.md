@@ -58,3 +58,8 @@
 *Written 2026-12-19*
 
 **Files that named a model:** 4 before Lab 11 (`src/llm.py`, `src/router.py`, `src/answer.py`, `evals/judge.py`), 1 now (`src/providers.py`), and `tests/test_seam.py` keeps it that way. **The number that surprised me:** `open-hosted` costs $0.03 per 1,000 questions, 44 times less than our default, and passes 4 of 10: the cheapest path is not one we could ship. The second surprise was Google itself: the same model without the gateway took 59 seconds for one answer, then refused us with 429 and 503 on the free tier. **The date in our table:** `docs/paths.md`, measured 2026-12-19.
+
+## Week 12 · My pitch's first sentence
+*Written 2026-12-26 (Lab 11 homework, item 3: one person, one bad moment, no product name)*
+
+"In October I opened two pages of our own course and got two different HW1 deadlines, a week apart."

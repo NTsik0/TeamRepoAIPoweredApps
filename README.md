@@ -2,43 +2,49 @@
 
 Answers KIU students' questions about a course (deadlines, grading, policies) from the official course documents, and says so when the answer isn't there. CS6920 capstone · Fall 2026 · team Make Sense? · Nikoloz Tsikaridze, Guram Tsiklauri
 
-**Status:** Week 4 · `POST /ask/grounded` answers questions about CS6920 from 12 course documents, cites the section every sentence came from, and refuses when it cannot. Every model call logs tokens, cost and latency.
+**Status:** Week 12 (2026-12-26) · every pattern of the course has a file and a check (map below) · `main` is green in CI · next: the Week 14 backup video, then Demo Day.
 
 ## The problem
-Course information at KIU is spread across syllabi, GitHub READMEs, Teams posts and emails. Students miss deadlines or ask the same question the instructor answered last week, and instructors answer it again.
+Course information at KIU is spread across syllabi, GitHub READMEs, Teams posts and emails. In October our own HW1 deadline moved by a week: the new date was on the HW1 page, the old one was still on the Lab 1 page, and the late-penalty rule was only on the old page. Students miss deadlines or ask the same question the instructor answered last week, and instructors answer it again.
 
 ## Demo
-[2-minute narrated video, YouTube Unlisted: link] · [backup demo video, Week 14] · [deployed URL, from Week 12]
+**Video:** not yet: the 2-minute narrated video (YouTube Unlisted) is recorded in the Week 14 lab and linked here. **Deployed URL:** none: CourseMate runs on our laptop for the demo (`uvicorn`, below); the user is still a header, not a sign-in, so we do not put it on the public internet (`docs/audit.md`, B1, attempts 6 and 7). **Demo Day plan, roles and plan B:** [docs/demo-day.md](docs/demo-day.md).
 
 ## Run it
+Python 3.11. From a fresh clone, one command installs, builds the index and starts the app:
 ```
-export OPENROUTER_API_KEY=...          # your own key, never in a file
-pip install -r requirements.txt && uvicorn src.app:app --reload
-pytest
+export OPENROUTER_API_KEY=...          # your own key, never in a file (or: export COURSEMATE_OFFLINE=1, no key)
+pip install -r requirements.txt && python -m src.index && uvicorn src.app:app --reload
 ```
-Grounded answers (Week 4):
-```
-python -m src.index                                   # chunk + embed data/corpus/ into data/index/
-python -m evals.run_golden                            # golden set, live; writes evals/results/
-python -m evals.usage_summary                         # cost and latency from logs/
-uvicorn src.app:app --reload
-curl -s localhost:8000/ask/grounded -H 'content-type: application/json' \
-  -d '{"question": "When is HW1 due?"}'
-```
-Deadline from a photo (Week 3):
-```
-curl -s -F image=@tests/images/clean.jpg localhost:8000/deadline/photo
-python -m evals.run_images                            # the four test photos, live; writes evals/results/
-```
-Without a key: `export COURSEMATE_OFFLINE=1` uses stand-in models (tests and CI do this).
+Then open http://127.0.0.1:8000 (the chat page) or http://127.0.0.1:8000/docs (every endpoint, **Try it out**).
+
+| Check | Command |
+|---|---|
+| Tests (offline, no key, as CI runs them) | `pytest` |
+| The golden set, live: 10 questions, code checks, then the judge; exits 1 below 0.70 | `python -m evals.run_golden` |
+| Cost and latency from our own log | `python -m evals.usage_summary` |
+| Every path, measured (writes `docs/paths.md`) | `python -m evals.benchmark cheap backup` |
+| One question | `curl -s localhost:8000/ask/grounded -H 'content-type: application/json' -d '{"question": "When is HW1 due?"}'` |
+| A deadline from a photo | `curl -s -F image=@tests/images/clean.jpg localhost:8000/deadline/photo` |
+
+**Which model answers:** one setting, `COURSEMATE_PATH` (default `cheap`). Every path is a row in `src/providers.py`; the plan B for a slow supplier is `COURSEMATE_PATH=backup` ([decision 0007](docs/decisions/0007-the-default-path.md)). Without a key, `COURSEMATE_OFFLINE=1` uses stand-in models (tests and CI's `pytest` do this).
 
 ## How it works
-1. `src/courses.py` loads `data/courses/<course-id>.md` and splits it into sections at `## ` headings.
-2. `src/retrieve.py` scores sections by keyword overlap with the question and keeps the top 3 (max 4,000 characters). No match → fixed refusal, no model call.
-3. `src/llm.py` sends only those sections to the model on the current path (`COURSEMATE_PATH`, default `cheap`; every path is in `src/providers.py`), `max_tokens` 300, and logs usage to `logs/usage.jsonl`.
-4. `src/app.py` (FastAPI) returns `answer`, `found` and `sources`.
+```
+question ─► guard (src/guard.py: 20 a minute, untrusted text fenced)
+         ─► hybrid search (src/search.py: embeddings + BM25 over 12 course pages, k = 5)
+         ─► answer (src/answer.py: JSON {answer, citations, grounded}; every sentence cites [n], or a refusal)
+         ─► router (src/router.py: the path in COURSEMATE_PATH, then a model from another company)
+         ─► llm (src/llm.py: the only file that talks to a supplier; one usage line per call)
+```
+1. **Documents.** `src/chunk.py` splits the 12 pages in `data/corpus/` into 111 chunks; `python -m src.index` embeds them into `data/index/` (`src/index.py`).
+2. **Grounded answers** (`POST /ask/grounded`). `src/search.py` merges an embedding ranking and a BM25 ranking, `src/answer.py` sends only those chunks, inside the fence, and refuses in four places: nothing relevant retrieved, the model says the sources do not answer, a sentence without a citation, a citation to a source never retrieved.
+3. **Chat with memory** (`POST /chat`, the page at `/`). `src/chat.py` streams the answer and `src/memory.py` keeps turns and reminders per student; `GET /me/memory` shows them and `DELETE /me/memory` forgets them. Logs keep a line 30 days (`src/retention.py`).
+4. **Tools and the loop** (`POST /act`, `POST /plan`, `POST /plan/confirm`). Every tool has a typed contract (`src/contracts.py`); `src/agent.py` runs at most 6 model turns, and `save_reminder`, the one tool that writes, waits for the student's yes. The same tools are an MCP server (`src/mcp_server.py`).
+5. **Deadline photos** (`POST /deadline/photo`). `src/deadline_extract.py` reads value, evidence and confidence per field; `src/deadline_checks.py` accepts, asks to confirm, or rejects.
+6. **Models.** `src/providers.py` holds every model name and supplier; `tests/test_seam.py` fails if any other file names one.
 
-Key decisions: [docs/decisions/](docs/decisions/)
+Key decisions: [docs/decisions/](docs/decisions/) · spec: [docs/spec.md](docs/spec.md)
 
 ## Where each pattern lives
 
@@ -61,15 +67,22 @@ The page from the Week 12 lecture (slide 4) for our repo: pick any two rows and 
 **Not yet:** 0 rows. Every pattern has a file and a check above.
 
 ## Does it work? (evidence)
-| What we measure | Result | Where |
-|---|---|---|
-| Unit tests | passing in CI | Actions tab, workflow `ci` |
-| Golden set | [x / 5 in Week 4 · x / 10 at threshold 0.70 from Week 11] | `evals/` |
-| Cost per request | [$, from Week 4] | `logs/usage.jsonl` |
-| p95 latency | [s, from Week 4] | `logs/usage.jsonl` |
+| What we measure | Goal (`docs/spec.md`) | Result | Where |
+|---|---|---|---|
+| Unit tests | green on every push | 185 passing offline; CI green on `main` | Actions tab, workflow `ci` |
+| Golden set, live, judge included | 0.70 or above | **8/10** on `cheap` (2026-12-19); the gate runs on every pull request and blocked the red run | [docs/paths.md](docs/paths.md), [docs/gate-proof.md](docs/gate-proof.md) |
+| Right sources retrieved | | 10/10, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
+| Refusals when the documents do not answer | 100% | 2/2 golden refusals (g5, g9) refused, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
+| Cost per question | under $0.003 | **$0.0013** ($1.32 per 1,000; prices checked 2026-12-08) | [docs/paths.md](docs/paths.md) |
+| Latency | p95 under 3 s | median **3.5 s** (2026-12-19); p95 **14.1 s** at the last full measurement (2026-10-14): not met, the chat page streams so the first words come sooner | [docs/paths.md](docs/paths.md), `evals/results/usage-2026-10-14-1942.json` |
+| Red team | | 7 attempts on our own product, 1 finding fixed with a test (pull request #41) | [docs/audit.md](docs/audit.md), B1 and B2 |
+
+**Lab 11 checkpoint:** all five checks are done: `tests/test_seam.py` and `pytest` pass and CI is green on `main`; `cheap` and `direct` each answered a real question; `docs/paths.md` is dated (2026-12-19) and live; decision 0007 names the default and cites the table. Tag `lab11-portable` is on `main`.
+
+**Open, honestly:** the user is an `X-Student-Id` header, not a sign-in, so the rate limit and "someone else's data" hold only for honest callers (`docs/audit.md`, B1, attempts 6 and 7); `direct` has not yet run the ten questions on a paid key (decision 0007); p95 latency is above our goal.
 
 ## Case study
-[docs/case-study.md: what we built, what we delegated, what we measured, what we would change · from Week 13]
+[docs/case-study.md](docs/case-study.md): what we built, what we delegated, what we measured, what we would change.
 
 ## Team and how we work
 Nikoloz Tsikaridze (repo keeper), Guram Tsiklauri (spec keeper) · Team rules: [docs/TEAM-REPO.md](docs/TEAM-REPO.md) · Spec: [docs/spec.md](docs/spec.md) · Delegation log: [docs/delegation-log.md](docs/delegation-log.md) · Journals: [docs/journal/](docs/journal/) · Team contract: [TEAM-CONTRACT.md](TEAM-CONTRACT.md)
