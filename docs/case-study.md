@@ -33,9 +33,10 @@ What we did not delegate: the live runs with a key (the agent never saw one), th
 
 | | Goal | Result |
 |---|---|---|
-| Golden set, live, judge included | 0.70 | 7/10 at the first gate run, 8/10 on 2026-12-19 |
+| Golden set, live, judge included | 0.70 | 7/10 at the first gate run, 8/10 on 2026-12-19 and 2026-12-26 |
+| Backup model (plan B) | | 6/10: below the gate, kept only as a stand-in |
 | Cost per question | under $0.003 | $0.0013 |
-| Latency | p95 under 3 s | median 3.5 s; p95 14.1 s (2026-10-14): not met |
+| Latency | p95 under 3 s | p95 14.1 s in Week 4, 9.2 s on 2026-12-26: not met |
 | Red team | | 7 attempts, 1 finding fixed with a test |
 | Cheapest path (`open-hosted`) | | 44 times cheaper, 4/10: rejected |
 
@@ -47,5 +48,5 @@ The number that changed our minds most: the gate's first failures were all refus
 
 - **Sign-in before memory.** The user is still an `X-Student-Id` header, so the rate limit and "someone else's data" only hold for honest callers. We would build identity before the first feature that remembers anything.
 - **Run the live golden set before the lab, not after**, and against every model in the chain: the backup answered real questions in production before it had ever run the ten.
-- **Latency as a gate, not a number in the README.** We measured p95 at 14.1 s in Week 4 and never made it fail a build.
+- **Latency as a gate, not a number in the README.** We measured p95 at 14.1 s in Week 4 (9.2 s now) and never made it fail a build.
 - **Do each lab in its own week.** Several of ours were built days later, when we could no longer ask in the room.

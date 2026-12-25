@@ -20,7 +20,7 @@ Any member answers any question from the judges.
 2. **The bad moment.** The newer page had the right date; the late-penalty rule was only on the older one. Course information at KIU sits in syllabi, GitHub pages, Teams posts and emails, and nothing tells a student which one is current.
 3. **What we built.** An assistant that answers only from the course's own documents, names the page every sentence came from, and says "I can't answer that" when the documents don't.
 4. **Why it can be trusted.** Ten questions run live on every change, checked by code and by a second model from another company; a change that fails them cannot be merged. Our own red team tried seven attacks; one finding was fixed with a test.
-5. **What it costs.** $1.32 per 1,000 questions; median answer in 3.5 s; if one model company goes down, one setting moves us to another.
+5. **What it costs.** $1.34 per 1,000 questions; median answer in 3.5 s; if one model company goes down, one setting moves us to another.
 
 ## The demo (about 2 minutes)
 
@@ -52,7 +52,7 @@ Check both with one question each, and keep two browser tabs open: http://127.0.
 
 | If | The driver does | The talker says |
 |---|---|---|
-| an answer takes more than 15 s, or an error shows | **Plan B:** switch to the 8001 tab and ask again | "One setting, another model company. Nothing else changed." |
+| an answer takes more than 15 s, or an error shows | **Plan B:** switch to the 8001 tab and ask again. It passed 6/10 to the default's 8/10 (decision 0007), so rehearse the five demo questions on it in Lab 12 and keep only those it answers well | "One setting, another model company. Nothing else changed." |
 | OpenRouter itself is down (both tabs fail) | **Plan C:** in window 2, Ctrl+C, then `export GEMINI_API_KEY=...` and `COURSEMATE_PATH=direct uvicorn src.app:app --port 8001`. Slow and rate-limited on the free tier | "No gateway: the same model straight from Google." |
 | there is no internet | **Plan D:** the backup demo video (Week 14), linked in the README | "Here it is, recorded on <date>." |
 
@@ -66,7 +66,7 @@ The fallback chain (`src/router.py`) moves to the backup model by itself only in
 | How do you know it is right? | Ten golden questions, live, on every pull request; below 0.70 the merge is blocked. 8/10 today. | `docs/gate-proof.md`, the red run in pull request #40 |
 | What happens when it is wrong? | Every sentence cites a page, so a student can check it; a sentence without a citation is refused. | `tests/test_answer.py` |
 | What about privacy? | No grades or personal data go to the model; logs keep a line 30 days; "forget me" deletes a student's memory. | `docs/audit.md` B3, `DELETE /me/memory` |
-| What does it cost at scale? | $1.32 per 1,000 questions on the default path. | `docs/paths.md` |
+| What does it cost at scale? | $1.34 per 1,000 questions on the default path. | `docs/paths.md` |
 | What if your model company raises prices or goes down? | Every model is one row in one table; switching is one setting, measured on three paths. | `src/providers.py`, decision 0007 |
 | What is still weak? | Sign-in: the user is a header, so limits hold only for honest callers. And p95 latency is above our 3 s goal. | README, "Open, honestly" |
-| Who would pay for it? | *Team to decide before Lab 12.* | |
+| Who would pay for it? | Students: the ones who do not want to miss a deadline again, and who want their grade to grow faster. At $1.34 per 1,000 questions, one student's semester costs us cents. | `docs/paths.md` |

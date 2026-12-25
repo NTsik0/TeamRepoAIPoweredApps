@@ -27,7 +27,7 @@ Then open http://127.0.0.1:8000 (the chat page) or http://127.0.0.1:8000/docs (e
 | One question | `curl -s localhost:8000/ask/grounded -H 'content-type: application/json' -d '{"question": "When is HW1 due?"}'` |
 | A deadline from a photo | `curl -s -F image=@tests/images/clean.jpg localhost:8000/deadline/photo` |
 
-**Which model answers:** one setting, `COURSEMATE_PATH` (default `cheap`). Every path is a row in `src/providers.py`; the plan B for a slow supplier is `COURSEMATE_PATH=backup` ([decision 0007](docs/decisions/0007-the-default-path.md)). Without a key, `COURSEMATE_OFFLINE=1` uses stand-in models (tests and CI's `pytest` do this).
+**Which model answers:** one setting, `COURSEMATE_PATH` (default `cheap`). Every path is a row in `src/providers.py`; the plan B for a slow or failing supplier is `COURSEMATE_PATH=backup`, measured at 6/10 against `cheap`'s 8/10, so it is a stand-in, not a default ([decision 0007](docs/decisions/0007-the-default-path.md)). Without a key, `COURSEMATE_OFFLINE=1` uses stand-in models (tests and CI's `pytest` do this).
 
 ## How it works
 ```
@@ -43,6 +43,7 @@ question ─► guard (src/guard.py: 20 a minute, untrusted text fenced)
 4. **Tools and the loop** (`POST /act`, `POST /plan`, `POST /plan/confirm`). Every tool has a typed contract (`src/contracts.py`); `src/agent.py` runs at most 6 model turns, and `save_reminder`, the one tool that writes, waits for the student's yes. The same tools are an MCP server (`src/mcp_server.py`).
 5. **Deadline photos** (`POST /deadline/photo`). `src/deadline_extract.py` reads value, evidence and confidence per field; `src/deadline_checks.py` accepts, asks to confirm, or rejects.
 6. **Models.** `src/providers.py` holds every model name and supplier; `tests/test_seam.py` fails if any other file names one.
+7. **The Week 2 first slice** (`POST /ask`, keyword search in `src/retrieve.py`) is kept on purpose: its tests are our spec's acceptance criteria ([decision 0008](docs/decisions/0008-keep-the-week-2-ask.md)). Students get answers from `/ask/grounded` and the chat page.
 
 Key decisions: [docs/decisions/](docs/decisions/) · spec: [docs/spec.md](docs/spec.md)
 
@@ -70,16 +71,16 @@ The page from the Week 12 lecture (slide 4) for our repo: pick any two rows and 
 | What we measure | Goal (`docs/spec.md`) | Result | Where |
 |---|---|---|---|
 | Unit tests | green on every push | 185 passing offline; CI green on `main` | Actions tab, workflow `ci` |
-| Golden set, live, judge included | 0.70 or above | **8/10** on `cheap` (2026-12-19); the gate runs on every pull request and blocked the red run | [docs/paths.md](docs/paths.md), [docs/gate-proof.md](docs/gate-proof.md) |
+| Golden set, live, judge included | 0.70 or above | **8/10** on `cheap` (2026-12-19 and 2026-12-26); `backup` 6/10 (2026-12-26); the gate runs on every pull request and blocked the red run | [docs/paths.md](docs/paths.md), [docs/gate-proof.md](docs/gate-proof.md) |
 | Right sources retrieved | | 10/10, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
 | Refusals when the documents do not answer | 100% | 2/2 golden refusals (g5, g9) refused, 2026-12-12 | `evals/results/2026-12-13-0002-live-k5.json` |
-| Cost per question | under $0.003 | **$0.0013** ($1.32 per 1,000; prices checked 2026-12-08) | [docs/paths.md](docs/paths.md) |
-| Latency | p95 under 3 s | median **3.5 s** (2026-12-19); p95 **14.1 s** at the last full measurement (2026-10-14): not met, the chat page streams so the first words come sooner | [docs/paths.md](docs/paths.md), `evals/results/usage-2026-10-14-1942.json` |
+| Cost per question | under $0.003 | **$0.0013** ($1.34 per 1,000 on 2026-12-26; prices checked 2026-12-08) | [docs/paths.md](docs/paths.md) |
+| Latency | p95 under 3 s | golden set median **3.5 s**; every chat call in our log (91, judge runs included): p50 **2.6 s**, p95 **9.2 s** (2026-12-26; 14.1 s in Week 4). Not met; the chat page streams, so the first words come sooner | [docs/paths.md](docs/paths.md), `evals/results/usage-2026-12-26-0143.json` on our machine |
 | Red team | | 7 attempts on our own product, 1 finding fixed with a test (pull request #41) | [docs/audit.md](docs/audit.md), B1 and B2 |
 
 **Lab 11 checkpoint:** all five checks are done: `tests/test_seam.py` and `pytest` pass and CI is green on `main`; `cheap` and `direct` each answered a real question; `docs/paths.md` is dated (2026-12-19) and live; decision 0007 names the default and cites the table. Tag `lab11-portable` is on `main`.
 
-**Open, honestly:** the user is an `X-Student-Id` header, not a sign-in, so the rate limit and "someone else's data" hold only for honest callers (`docs/audit.md`, B1, attempts 6 and 7); `direct` has not yet run the ten questions on a paid key (decision 0007); p95 latency is above our goal.
+**Open, honestly:** the user is an `X-Student-Id` header, not a sign-in, so the rate limit and "someone else's data" hold only for honest callers (`docs/audit.md`, B1, attempts 6 and 7); `direct` has not yet run the ten questions on a paid key, and `backup` passes only 6/10 (decision 0007); p95 latency is above our goal.
 
 ## Case study
 [docs/case-study.md](docs/case-study.md): what we built, what we delegated, what we measured, what we would change.
