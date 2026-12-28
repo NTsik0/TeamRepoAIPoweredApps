@@ -150,3 +150,13 @@ Format:
 - **Decision:** `docs/decisions/0007-the-default-path.md`: the default stays `cheap`; `direct` is the door out of OpenRouter; `open-hosted` is rejected for answers (4/10). Pull request #43.
 - **AGENTS.md change:** "Model names live only in `src/providers.py`; `tests/test_seam.py` enforces it." The conventions line now says which path answers (`COURSEMATE_PATH`) instead of `COURSEMATE_MODEL`.
 - **Cost:** one session; 0 live model calls by the agent.
+
+### Entry 13 · Journal update and pitch preparation (Gaaa-3)
+
+- **Task:** Update Week 10 after the red-team session, document Week 11 findings and prepare the pitch opening.
+- **Delegated to:** ChatGPT (GPT-6).
+- **Context:** Existing journal, red-team results, audit and docs/paths.md.
+- **Assistance:** Drafting journal entries, reviewing benchmark results and preparing Git commands.
+- **Verification:** The assistant checked the repository evidence and ran 185 offline tests successfully.
+- **Decision:** Documentation changes only. No application logic changed.
+- **Cost:** No live CourseMate model calls.
