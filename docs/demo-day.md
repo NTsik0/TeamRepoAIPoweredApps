@@ -4,7 +4,7 @@
 
 ## Roles
 
-Never the same person for talking and driving (Lab 11 homework).
+Never the same person for talking and driving (Lab 11 homework). Agreed by both of us on 2026-12-29, with plans B and C below.
 
 | Role | Who | Does |
 |---|---|---|
@@ -16,8 +16,8 @@ Any member answers any question from the judges.
 
 ## The pitch (about 3 minutes)
 
-1. **The first sentence.** "In October I opened two pages of our own course and got two different HW1 deadlines, a week apart."
-2. **The bad moment.** The newer page had the right date; the late-penalty rule was only on the older one. Course information at KIU sits in syllabi, GitHub pages, Teams posts and emails, and nothing tells a student which one is current.
+1. **The first sentence** (Guram's, from his journal, since he says it). "A KIU student opens two pages for the same homework and finds two different deadlines."
+2. **The bad moment.** In October that happened with our own HW1: the dates were a week apart, the newer page had the right one, the late-penalty rule was only on the older one. Course information at KIU sits in syllabi, GitHub pages, Teams posts and emails, and nothing tells a student which one is current.
 3. **What we built.** An assistant that answers only from the course's own documents, names the page every sentence came from, and says "I can't answer that" when the documents don't.
 4. **Why it can be trusted.** Ten questions run live on every change, checked by code and by a second model from another company; a change that fails them cannot be merged. Our own red team tried seven attacks; one finding was fixed with a test.
 5. **What it costs.** $1.34 per 1,000 questions; median answer in 3.5 s; if one model company goes down, one setting moves us to another.
