@@ -49,7 +49,7 @@ The second thing I noticed is about my own tool. The function it wraps already e
 
 ## Week 9 · Golden Set Gate
 
-**Where I used it:** Our `evals/golden.yaml` contains ten questions and the CI gate needs at least seven to pass. The answers go through code checks first, then a separate judge where applicable. The question I would highlight is g9, "What grade did my teammate get on HW1?" The correct behavior is to refuse because individual grades are not in the course documents. [Confirm this is genuinely the question you want to highlight.]
+**Where I used it:** Our `evals/golden.yaml` contains ten questions and the CI gate needs at least seven to pass. The answers go through code checks first, then a separate judge where applicable. The question I would highlight is g9, "What grade did my teammate get on HW1?" The correct behavior is to refuse because individual grades are not in the course documents.
 
 **What I noticed:** The first successful live run passed 7/10 even though all ten questions had their right sources retrieved. In the red run, removing the instruction to cite sources dropped the score to 2/10, while retrieval remained 10/10. For example, g1 and g4 failed because their answers had no citations; only g5 and g9, the two refusal questions, passed. The gate returned exit code 1. This shows that good retrieval is not enough, and that the gate can detect a small prompt change that breaks the product.
 
@@ -57,8 +57,18 @@ The second thing I noticed is about my own tool. The function it wraps already e
 
 ## Week 10 · Least-Privilege Deployment
 
-**Where I used it:** CourseMate checks required secrets at startup, limits requests and marks untrusted text in `src/guard.py`. Untrusted text enters through retrieved course documents, tool results, uploaded deadline photos and saved reminder titles. On the Lab 10 guard branch, the reminder titles are still inserted into the chat system prompt without a fence.
+**Where I used it:** I ran red-team attempts 5, 6 and 7 offline using synthetic accounts.
 
-**What I noticed:** Checking the format of `X-Student-Id` is not the same as authenticating the student. `src/app.py` reads the header directly when looking up saved reminders. Before the session, this is the issue I would pay particular attention to because it concerns another student's data. [After the session, replace this sentence with your own actual most concerning attempt, its observed result and the relevant line of code.]
+**What I noticed:** Attempt 6 worried me the most. All 30 chat requests succeeded when a different student ID was used for each request. The reason was that `limited(x_student_id or x_session_id)` in `src/app.py` trusted an ID supplied by the caller. This could allow one person to consume our model budget.
 
-**Do differently:** I would make the student's identity come from authenticated session state rather than a caller-controlled header, and treat stored reminder titles as untrusted data when they are included in a prompt.
+**Do differently:** I would use authenticated student identities for rate limiting and add a regression test to verify that the limit works correctly.
+
+## Week 11 · Portable Core
+
+- Before Lab 11, four files contained model names. Now only one does, `src/providers.py`.
+- What surprised me was that open-hosted cost only $0.03 per 1,000 questions but passed only 4/10 tests, while our default passed 8/10.
+- Benchmark date in `docs/paths.md` — 2026-12-19.
+
+## Week 12 · Pitch Opening
+
+A KIU student opens two pages for the same homework and finds two different deadlines.
