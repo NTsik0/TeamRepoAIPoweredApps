@@ -15,3 +15,13 @@
 **Alternatives.** Make `open-hosted` the default to save money: our questions would fail six times in ten, which costs a student more than $1.29 per thousand questions saves us. Make `direct` the default to drop the gateway: on the free tier it was rate-limited and overloaded in both runs; it needs a paid Google key before it can carry every student.
 
 **Consequences.** If OpenRouter goes down, one setting moves CourseMate to Google, slowly and with free-tier limits. The fallback chain (`src/router.py`) starts on whatever `COURSEMATE_PATH` names. We re-run `python -m evals.benchmark cheap direct open-hosted` when a price, a model or a supplier changes, and commit the new `docs/paths.md` with its date. The next step for `direct` is a paid key and a full run of the ten questions.
+
+**Update, 2026-12-26: plan B measured.** `python -m evals.benchmark cheap backup --no-save`, live, on my machine:
+
+| Path | Golden set | Median wait | USD per 1,000 questions |
+|---|---|---|---|
+| `cheap`: Gemini 3.8 Flash via OpenRouter | **8/10** | 3.5 s | $1.34 |
+| `backup`: Claude Haiku 5.5 via OpenRouter | **6/10** | 2.6 s | $0.18 |
+
+Prices checked 2026-12-08, for 1,438 tokens in and 69 out per question (the median of 71 real grounded answers). The default does not change: `backup` is below our 0.70 gate. It stays plan B on Demo Day, for a supplier that is slow or failing, because a weaker answer from another company beats no answer; the five demo questions are rehearsed on it first (`docs/demo-day.md`). One caution: the judge is also Claude Haiku 5.5, so on `backup` the judge scores its own family; our seam test only keeps the judge apart from the default path.
+
